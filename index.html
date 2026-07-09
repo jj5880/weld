@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>용접 작업일지 - 전체 코드 보기</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: #1e1e2e;
+            color: #cdd6f4;
+            min-height: 100vh;
+        }
+        .header {
+            background: #181825;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #313244;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #89b4fa;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .file-badge {
+            background: #313244;
+            color: #a6e3a1;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-family: 'Consolas', monospace;
+        }
+        .btn-copy {
+            background: #89b4fa;
+            color: #1e1e2e;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .btn-copy:hover { background: #74c7ec; }
+        .btn-copy.copied { background: #a6e3a1; color: #1e1e2e; }
+
+        .code-container {
+            display: flex;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .line-numbers {
+            background: #181825;
+            padding: 20px 0;
+            min-width: 52px;
+            text-align: right;
+            border-right: 1px solid #313244;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            user-select: none;
+        }
+        .line-numbers span {
+            display: block;
+            padding: 0 12px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: #585b70;
+        }
+        .code-block {
+            padding: 20px 24px;
+            flex: 1;
+            overflow-x: auto;
+        }
+        pre {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            white-space: pre;
+            color: #cdd6f4;
+        }
+
+        /* 문법 강조 */
+        .kw  { color: #cba6f7; } /* keyword: const, function, if ... */
+        .fn  { color: #89b4fa; } /* function name */
+        .str { color: #a6e3a1; } /* string */
+        .cm  { color: #585b70; font-style: italic; } /* comment */
+        .tg  { color: #f38ba8; } /* html tag */
+        .at  { color: #fab387; } /* attribute */
+        .val { color: #a6e3a1; } /* attribute value */
+        .num { color: #fab387; } /* number */
+        .sel { color: #89dceb; } /* css selector */
+        .prop{ color: #89b4fa; } /* css property */
+
+        .section-label {
+            background: #313244;
+            color: #89b4fa;
+            padding: 6px 24px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            letter-spacing: 0.05em;
+            border-top: 1px solid #45475a;
+            border-bottom: 1px solid #45475a;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 16px;
+            color: #585b70;
+            font-size: 0.8rem;
+            border-top: 1px solid #313244;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-title">
+        👨‍🏭 용접 생산관리 일일 작업일지
+        <span class="file-badge">welding_work_log.html</span>
+    </div>
+    <button class="btn-copy" onclick="copyAll()">📋 전체 코드 복사</button>
+</div>
+
+<div id="codeArea"></div>
+
+<div class="footer">총 <span id="lineCount">0</span>줄 · welding_work_log.html</div>
+
+<script>
+const CODE = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>용접 생산관리 일일 작업일지</title>
+    <style>
+        :root {
+            --primary-color: #2b6cb0;
+            --bg-color: #f7fafc;
+            --border-color: #e2e8f0;
+        }
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 16px;
+            color: #2d3748;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        h3 {
+            font-size: 1rem;
+            color: #4a5568;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 8px;
+            margin-top: 22px;
+            margin-bottom: 12px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+        label {
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+        input, select {
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: #2d3748;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(43,108,176,0.15);
+        }
+        .spec-wrapper {
+            display: flex;
+            gap: 6px;
+        }
+        .spec-wrapper select { flex: 1; }
+        .spec-wrapper input { flex: 1; display: none; }
+        .spec-wrapper input.visible { display: block; }
+        .deduction-group {
+            background-color: #f7fafc;
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .deduction-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+            color: #2d3748;
+        }
+        .deduction-group input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+        .time-summary-box {
+            background: linear-gradient(135deg, #ebf8ff, #e6fffa);
+            border: 1px solid #bee3f8;
+            padding: 14px 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            text-align: center;
+        }
+        .time-summary-box .summary-item { font-size: 0.9rem; color: #4a5568; }
+        .time-summary-box span {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2b6cb0;
+            margin-top: 2px;
+        }
+        .job-card {
+            background: #f8f9fa;
+            border: 1px solid #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        .job-card-header {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.88; }
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-success { background-color: #319795; color: white; }
+        .btn-add {
+            background-color: #edf2f7;
+            color: #4a5568;
+            border: 1px dashed #a0aec0;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-add:hover { background: #e2e8f0; }
+        .btn-danger {
+            background-color: #fed7d7;
+            color: #c53030;
+            border: none;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            border-radius: 4px;
+            cursor: pointer;
+            position: absolute;
+            right: 12px;
+            top: 12px;
+        }
+        .grid-performance {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .weld-type-select {
+            border-color: #9ae6b4;
+            background-color: #f0fff4;
+            color: #276749;
+        }
+        .weld-type-select:focus {
+            border-color: #38a169;
+            box-shadow: 0 0 0 2px rgba(56,161,105,0.15);
+        }
+        @media (max-width: 600px) {
+            .form-row-3 { grid-template-columns: 1fr 1fr; }
+            .grid-performance { grid-template-columns: 1fr 1fr; }
+        }
+        @media print {
+            body { background: none; padding: 0; }
+            .container { box-shadow: none; padding: 0; }
+            .btn, .btn-add, .btn-danger, .button-group { display: none !important; }
+            .job-card { background: #fff; border: 1px solid #cbd5e0; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>👨‍🏭 용접 생산관리 일일 작업일지</h2>
+
+    <form id="workLogForm" onsubmit="handleSubmit(event)">
+
+        <h3>1. 기본 정보</h3>
+
+        <div class="form-group" style="max-width:300px">
+            <label>작업자 이름 (성명)</label>
+            <input type="text" id="workerName" placeholder="예: 홍길동" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>작업 일자</label>
+                <input type="date" id="workDate" required>
+            </div>
+            <div class="form-group"></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>근무 시작시간 (출근)</label>
+                <input type="time" id="startTime" value="08:00" oninput="calculateWorkTime()">
+            </div>
+            <div class="form-group">
+                <label>근무 종료시간 (퇴근)</label>
+                <input type="time" id="endTime" value="20:00" oninput="calculateWorkTime()">
+            </div>
+        </div>
+
+        <label style="font-weight:bold; font-size:0.85rem; color:#4a5568;">공제 시간 선택</label>
+        <div class="deduction-group">
+            <label><input type="checkbox" id="lunchDeduction" checked oninput="calculateWorkTime()"> 점심시간 (1h)</label>
+            <label><input type="checkbox" id="dinnerDeduction" oninput="calculateWorkTime()"> 저녁시간 (1h)</label>
+            <label><input type="checkbox" id="restDeduction" oninput="calculateWorkTime()"> 휴게시간 (0.5h)</label>
+        </div>
+
+        <div class="time-summary-box">
+            <div class="summary-item">⚙️ 총 근무 시간<span id="totalWorkHours">-</span></div>
+            <div class="summary-item">⏱️ 이 중 잔업 시간<span id="calculatedOvertime">-</span></div>
+        </div>
+
+        <h3>2. 상세작업</h3>
+        <button type="button" class="btn-add" onclick="addJobCard()">➕ 작업 항목 추가</button>
+        <div id="jobCardContainer"></div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-primary">💾 작업일지 제출하기</button>
+            <button type="button" class="btn btn-success" onclick="window.print()">🔍 인쇄 및 미리보기</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    let cardCount = 0;
+
+    const SPEC_OPTIONS      = ["선택","1/4","3/8","1/2","3/4","1","1.5","2","3","4","5","6","기타"];
+    const WELD_TYPE_OPTIONS = ["선택","맞대기용접","플렌지용접","서포트용접"];
+    const WORK_METHOD_OPTIONS = ["자동용접","수동용접","각잡기","가접","작업준비"];
+
+    // ── 오늘 날짜 자동 설정 ──────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+        const today = new Date().toISOString().slice(0, 10);
+        document.getElementById('workDate').value = today;
+        addJobCard();
+        calculateWorkTime();
+    });
+
+    // ── 근무시간 자동 계산 ───────────────────────────────────
+    function calculateWorkTime() {
+        const start = document.getElementById('startTime').value;
+        const end   = document.getElementById('endTime').value;
+        if (!start || !end) return;
+
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        let startM = sh * 60 + sm;
+        let endM   = eh * 60 + em;
+        if (endM < startM) endM += 24 * 60;
+
+        let total = (endM - startM) / 60;
+        let ded = 0;
+        if (document.getElementById('lunchDeduction').checked)  ded += 1;
+        if (document.getElementById('dinnerDeduction').checked) ded += 1;
+        if (document.getElementById('restDeduction').checked)   ded += 0.5;
+        total -= ded;
+        if (total < 0) total = 0;
+
+        const ot = total > 8 ? total - 8 : 0;
+        document.getElementById('totalWorkHours').innerText =
+            total % 1 === 0 ? total + "시간" : total.toFixed(1) + "시간";
+        document.getElementById('calculatedOvertime').innerText =
+            ot > 0 ? (ot % 1 === 0 ? ot : ot.toFixed(1)) + "시간" : "없음";
+    }
+
+    // ── 규격 기타 선택 시 직접입력 표시 ─────────────────────
+    function handleSpecChange(selectEl) {
+        const customInput = selectEl.closest('.job-card').querySelector('.spec-custom');
+        if (selectEl.value === '기타') {
+            customInput.classList.add('visible');
+            customInput.focus();
+        } else {
+            customInput.classList.remove('visible');
+            customInput.value = '';
+        }
+    }
+
+    // ── 작업 카드 추가 ───────────────────────────────────────
+    function addJobCard(data = {}) {
+        cardCount++;
+        const container = document.getElementById('jobCardContainer');
+        const card = document.createElement('div');
+        card.className = 'job-card';
+        card.id = \`jobCard_\${cardCount}\`;
+
+        const specOpts = SPEC_OPTIONS.map(s => {
+            const label = s === '선택' ? '-- 규격 선택 --'
+                        : s === '기타' ? '기타 (직접입력)'
+                        : s + ' 인치';
+            return \`<option value="\${s}" \${data.spec === s ? 'selected':''}>\${label}</option>\`;
+        }).join('');
+
+        const weldTypeOpts = WELD_TYPE_OPTIONS.map(w =>
+            \`<option value="\${w}" \${data.weldType === w ? 'selected':''}>\${w === '선택' ? '-- 용접방법 선택 --' : w}</option>\`
+        ).join('');
+
+        const methodOpts = WORK_METHOD_OPTIONS.map(m =>
+            \`<option value="\${m}" \${data.method === m ? 'selected':''}>\${m}</option>\`
+        ).join('');
+
+        let timeOpts = '<option value="0">선택</option>';
+        for (let i = 0.5; i <= 12; i += 0.5) {
+            timeOpts += \`<option value="\${i}" \${data.workTime == i ? 'selected':''}>\${i}시간</option>\`;
+        }
+
+        card.innerHTML = \`
+            <div class="job-card-header">📋 작업 항목 #\${cardCount}</div>
+            <button type="button" class="btn-danger" onclick="removeJobCard(\${cardCount})">✕ 삭제</button>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Job No.</label>
+                    <input type="text" name="jobNo" value="\${data.jobNo||''}" placeholder="예: 26LAMCONS-553-0">
+                </div>
+                <div class="form-group">
+                    <label>Part No.</label>
+                    <input type="text" name="partNo" value="\${data.partNo||''}" placeholder="예: 839-214317-001">
+                </div>
+            </div>
+
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>규격 (인치)</label>
+                    <div class="spec-wrapper">
+                        <select name="spec" onchange="handleSpecChange(this)">\${specOpts}</select>
+                        <input type="text" class="spec-custom" name="specCustom" placeholder="직접 입력">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>🔩 용접방법</label>
+                    <select name="weldType" class="weld-type-select">\${weldTypeOpts}</select>
+                </div>
+                <div class="form-group">
+                    <label>수량 (Qty)</label>
+                    <input type="number" name="qty" value="\${data.qty||''}" placeholder="0" min="0">
+                </div>
+            </div>
+
+            <div class="grid-performance">
+                <div class="form-group">
+                    <label>가접 수</label>
+                    <input type="number" name="tackCount" value="\${data.tackCount||''}" placeholder="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>용접 수</label>
+                    <input type="number" name="weldingRealCount" value="\${data.weldingRealCount||''}" placeholder="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label style="color:#2b6cb0;">⏱ 작업시간</label>
+                    <select name="workTime">\${timeOpts}</select>
+                </div>
+                <div class="form-group">
+                    <label style="color:#2b6cb0;">🛠 작업방식</label>
+                    <select name="weldMethod">\${methodOpts}</select>
+                </div>
+            </div>
+        \`;
+        container.appendChild(card);
+    }
+
+    // ── 작업 카드 삭제 ───────────────────────────────────────
+    function removeJobCard(id) {
+        const card = document.getElementById(\`jobCard_\${id}\`);
+        if (card) card.remove();
+    }
+
+    // ── 폼 제출 → Google Apps Script Web App으로 전송 ────────
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        // ★ 아래 URL에 Google Apps Script 배포 URL을 붙여넣으세요 ★
+        const GOOGLE_WEB_APP_URL = "여기에_구글_웹앱_URL을_붙여넣으세요";
+
+        const formData = {
+            workerName:         document.getElementById('workerName').value,
+            date:               document.getElementById('workDate').value,
+            startTime:          document.getElementById('startTime').value,
+            endTime:            document.getElementById('endTime').value,
+            lunchDeducted:      document.getElementById('lunchDeduction').checked,
+            dinnerDeducted:     document.getElementById('dinnerDeduction').checked,
+            restDeducted:       document.getElementById('restDeduction').checked,
+            totalWorkHours:     document.getElementById('totalWorkHours').innerText,
+            calculatedOvertime: document.getElementById('calculatedOvertime').innerText,
+            jobList: []
+        };
+
+        document.querySelectorAll('.job-card').forEach(card => {
+            const specSelect = card.querySelector('[name="spec"]').value;
+            const specCustom = card.querySelector('[name="specCustom"]').value;
+            formData.jobList.push({
+                jobNo:            card.querySelector('[name="jobNo"]').value,
+                partNo:           card.querySelector('[name="partNo"]').value,
+                spec:             specSelect === '기타' ? specCustom : specSelect,
+                weldType:         card.querySelector('[name="weldType"]').value,
+                qty:              card.querySelector('[name="qty"]').value,
+                tackCount:        card.querySelector('[name="tackCount"]').value,
+                weldingRealCount: card.querySelector('[name="weldingRealCount"]').value,
+                workTime:         card.querySelector('[name="workTime"]').value,
+                weldMethod:       card.querySelector('[name="weldMethod"]').value,
+            });
+        });
+
+        if (GOOGLE_WEB_APP_URL.includes("붙여넣으세요")) {
+            alert("⚠️ Google Apps Script URL이 설정되지 않았습니다.\\n콘솔에서 데이터를 확인하세요.");
+            console.log("제출 데이터:", JSON.stringify(formData, null, 2));
+            return;
+        }
+
+        const submitBtn = event.target.querySelector('.btn-primary');
+        submitBtn.innerText = "⏳ 전송 중...";
+        submitBtn.disabled = true;
+
+        fetch(GOOGLE_WEB_APP_URL, {
+            method: "POST",
+            body: JSON.stringify(formData),
+            headers: { "Content-Type": "text/plain" }
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                alert("🎉 구글 스프레드시트에 성공적으로 기록되었습니다!");
+            } else {
+                alert("❌ 오류 발생: " + result.error);
+            }
+        })
+        .catch(() => alert("❌ 전송 실패. 인터넷 연결을 확인하세요."))
+        .finally(() => {
+            submitBtn.innerText = "💾 작업일지 제출하기";
+            submitBtn.disabled = false;
+        });
+    }
+<\/script>
+</body>
+</html>`;
+
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function highlight(line) {
+        let l = escapeHtml(line);
+
+        // 주석
+        l = l.replace(/(\/\/.*$)/g, '<span class="cm">$1</span>');
+        // 문자열 (작은따옴표)
+        l = l.replace(/('(?:[^'\\]|\\.)*')/g, '<span class="str">$1</span>');
+        // 문자열 (큰따옴표)
+        l = l.replace(/(&quot;(?:[^&]|&(?!quot;))*&quot;)/g, '<span class="str">$1</span>');
+        // JS 키워드
+        l = l.replace(/\b(const|let|var|function|return|if|else|for|new|document|window|true|false|null)\b/g,
+            '<span class="kw">$1</span>');
+        // 숫자
+        l = l.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+        // HTML 태그
+        l = l.replace(/(&lt;\/?[\w-]+)/g, '<span class="tg">$1</span>');
+        l = l.replace(/(&gt;)/g, '<span class="tg">$1</span>');
+
+        return l;
+    }
+
+    function render() {
+        const lines = CODE.split('\n');
+        document.getElementById('lineCount').innerText = lines.length;
+
+        let numbersHtml = '';
+        let codeHtml = '';
+
+        lines.forEach((line, i) => {
+            numbersHtml += `<span>${i + 1}</span>`;
+            codeHtml += highlight(line) + '\n';
+        });
+
+        const area = document.getElementById('codeArea');
+        area.innerHTML = `
+            <div class="code-container">
+                <div class="line-numbers">${numbersHtml}</div>
+                <div class="code-block"><pre>${codeHtml}</pre></div>
+            </div>
+        `;
+    }
+
+    function copyAll() {
+        navigator.clipboard.writeText(CODE).then(() => {
+            const btn = document.querySelector('.btn-copy');
+            btn.innerText = '✅ 복사 완료!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.innerText = '📋 전체 코드 복사';
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    }
+
+    render();
+</script>
+</body>
+</html>
